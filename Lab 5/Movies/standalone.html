@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Watchlist | CSE343 Lab 5 (Standalone)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- React 18 & Babel Standalone for direct zero-install browser execution -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Modern Reset & Cinema Theme Base Variables */
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #1e293b;
+      --bg-input: #0f172a;
+      --border-subtle: #1e293b;
+      --border-default: #334155;
+      --border-focus: #fbbf24;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-disabled: #64748b;
+
+      --accent-gold: #fbbf24;
+      --accent-gold-hover: #f59e0b;
+      --accent-gold-subtle: rgba(251, 191, 36, 0.12);
+      --accent-gold-glow: rgba(251, 191, 36, 0.25);
+
+      --accent-cinema-red: #e11d48;
+      --accent-cinema-red-hover: #be123c;
+      --accent-cinema-subtle: rgba(225, 29, 72, 0.15);
+
+      --accent-blue: #3b82f6;
+      --accent-blue-subtle: rgba(59, 130, 246, 0.15);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.35), 0 4px 6px -4px rgba(0, 0, 0, 0.35);
+
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-heading: 'Space Grotesk', system-ui, sans-serif;
+
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(225, 29, 72, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 15% 70%, rgba(59, 130, 246, 0.04) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.2s ease-in-out;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      text-align: center;
+      padding: 1.5rem 1rem 0.5rem;
+    }
+
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-cinema-red);
+      box-shadow: 0 0 8px var(--accent-cinema-red);
+    }
+
+    .header-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-tagline {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 580px;
+      line-height: 1.55;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-default);
+    }
+
+    .stat-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .stat-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-value {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .stat-rating-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.25rem;
+    }
+
+    .stat-out-of {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .stat-stars-preview {
+      margin: 0.2rem 0;
+    }
+
+    /* Movie Form */
+    .movie-form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .movie-form-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-cinema-red), var(--accent-gold), var(--accent-blue));
+    }
+
+    .card-header-accent {
+      margin-bottom: 1.75rem;
+    }
+
+    .form-title {
+      font-family: var(--font-heading);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-subtitle {
+      font-size: 0.925rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .movie-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .form-alert.error {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background-color: var(--accent-cinema-subtle);
+      border: 1px solid var(--accent-cinema-red);
+      color: #fecdd3;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .flex-1 { flex: 1; }
+    .flex-2 { flex: 2; }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .required-mark {
+      color: var(--accent-cinema-red);
+    }
+
+    .label-hint {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px var(--accent-gold-subtle);
+    }
+
+    .form-select {
+      cursor: pointer;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .rating-selector-wrapper {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.25rem;
+    }
+
+    .rating-feedback-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      background: var(--accent-gold-subtle);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 0.5rem;
+    }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.85rem;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      font-size: 0.975rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4);
+    }
+
+    .submit-btn:hover {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* Star Rating */
+    .star-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      user-select: none;
+    }
+
+    .star-rating.is-interactive {
+      cursor: pointer;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 0.1rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .star-rating.is-interactive .star-btn:hover {
+      transform: scale(1.25);
+    }
+
+    .star-symbol,
+    .star-btn {
+      font-size: 1.35rem;
+    }
+
+    .star-rating--large .star-symbol,
+    .star-rating--large .star-btn {
+      font-size: 1.85rem;
+    }
+
+    .star-rating--small .star-symbol,
+    .star-rating--small .star-btn {
+      font-size: 1rem;
+    }
+
+    .star-btn.empty,
+    .star-symbol.empty {
+      color: var(--text-disabled);
+      opacity: 0.45;
+    }
+
+    .star-rating .rating-number {
+      margin-left: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Management Bar */
+    .watchlist-management-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .filters-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .filter-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 2.5rem 0.7rem 2.6rem;
+      color: var(--text-primary);
+      font-size: 0.925rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px var(--accent-gold-subtle);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .filter-controls-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .filter-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .filter-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .filter-count-badge {
+      margin-left: auto;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .quick-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-text-danger {
+      font-size: 0.85rem;
+      color: #f87171;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .btn-text-secondary {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.25rem 0.5rem;
+    }
+
+    /* Movies List & Cards */
+    .movie-list-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .movie-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-hint {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .movie-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-default);
+    }
+
+    .movie-card[data-rating="5"] {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.03) 0%, var(--bg-surface) 100%);
+    }
+
+    .movie-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .movie-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .movie-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .movie-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .movie-genre-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #93c5fd;
+      background: var(--accent-blue-subtle);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .movie-date {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+    }
+
+    .btn-remove {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.65rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .btn-remove:hover {
+      background: var(--accent-cinema-subtle);
+      color: #fda4af;
+      border-color: var(--accent-cinema-red);
+    }
+
+    .movie-card-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.85rem;
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .rating-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .movie-card-review {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: auto;
+    }
+
+    .review-label {
+      font-size: 0.775rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .review-quote {
+      position: relative;
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 0.75rem 1rem 0.75rem 1.75rem;
+      margin: 0;
+    }
+
+    .quote-mark {
+      position: absolute;
+      top: 0.25rem;
+      left: 0.5rem;
+      font-family: Georgia, serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--accent-gold);
+      opacity: 0.6;
+    }
+
+    .review-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .no-review-text {
+      font-size: 0.85rem;
+      color: var(--text-disabled);
+      font-style: italic;
+    }
+
+    .movie-list-empty {
+      background: var(--bg-surface);
+      border: 2px dashed var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: 4rem 2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      line-height: 1;
+    }
+
+    .empty-title {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-description {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      max-width: 480px;
+      line-height: 1.55;
+    }
+
+    .app-footer {
+      margin-top: auto;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .app-container { padding: 1.5rem 1rem 3rem; }
+      .form-row { flex-direction: column; }
+      .movie-grid { grid-template-columns: 1fr; }
+      .filter-controls-row { flex-direction: column; align-items: stretch; }
+      .filter-count-badge { margin-left: 0; text-align: center; }
+      .movie-form-card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- StarRating Component ---
+    function StarRating({ rating = 0, maxStars = 5, onRatingChange = null, interactive = false, size = "medium" }) {
+      const [hoverRating, setHoverRating] = useState(0);
+      const activeRating = interactive && hoverRating > 0 ? hoverRating : rating;
+
+      return (
+        <div 
+          className={`star-rating star-rating--${size} ${interactive ? "is-interactive" : ""}`}
+          onMouseLeave={() => interactive && setHoverRating(0)}
+          role={interactive ? "radiogroup" : "img"}
+          aria-label={`${rating} out of ${maxStars} stars`}
+        >
+          {Array.from({ length: maxStars }, (_, index) => {
+            const starValue = index + 1;
+            const isFilled = starValue <= activeRating;
+
+            if (interactive) {
+              return (
+                <button
+                  key={starValue}
+                  type="button"
+                  className={`star-btn ${isFilled ? "filled" : "empty"}`}
+                  onClick={() => onRatingChange && onRatingChange(starValue)}
+                  onMouseEnter={() => setHoverRating(starValue)}
+                  onFocus={() => setHoverRating(starValue)}
+                  onBlur={() => setHoverRating(0)}
+                  aria-label={`${starValue} star${starValue > 1 ? "s" : ""}`}
+                  role="radio"
+                >
+                  {isFilled ? "⭐" : "☆"}
+                </button>
+              );
+            }
+
+            return (
+              <span key={starValue} className={`star-symbol ${isFilled ? "filled" : "empty"}`} aria-hidden="true">
+                {isFilled ? "⭐" : "☆"}
+              </span>
+            );
+          })}
+          <span className="rating-number">
+            {rating > 0 ? `${rating}/${maxStars}` : "Not rated"}
+          </span>
+        </div>
+      );
+    }
+
+    // --- MovieCard Component ---
+    function MovieCard({ movie, onRemoveMovie }) {
+      const { id, title, rating, comment, genre, watchedDate } = movie;
+
+      return (
+        <article className="movie-card" data-rating={rating}>
+          <header className="movie-card-header">
+            <div className="movie-title-group">
+              <h3 className="movie-title">{title}</h3>
+              <div className="movie-meta">
+                {genre && <span className="movie-genre-badge">{genre}</span>}
+                {watchedDate && <span className="movie-date">{watchedDate}</span>}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn-remove"
+              onClick={() => onRemoveMovie(id)}
+              title={`Remove "${title}" from watchlist`}
+              aria-label={`Remove ${title}`}
+            >
+              <span className="remove-icon">✕</span>
+              <span className="remove-text">Remove</span>
+            </button>
+          </header>
+
+          <div className="movie-card-rating">
+            <span className="rating-label">Rating:</span>
+            <StarRating rating={rating} maxStars={5} size="medium" />
+          </div>
+
+          <div className="movie-card-review">
+            <span className="review-label">Review Comment:</span>
+            {comment ? (
+              <blockquote className="review-quote">
+                <span className="quote-mark">“</span>
+                <p className="review-text">{comment}</p>
+              </blockquote>
+            ) : (
+              <p className="no-review-text">No written review added.</p>
+            )}
+          </div>
+        </article>
+      );
+    }
+
+    // --- MovieForm Component ---
+    function MovieForm({ onAddMovie }) {
+      const [title, setTitle] = useState("");
+      const [comment, setComment] = useState("");
+      const [rating, setRating] = useState(5);
+      const [genre, setGenre] = useState("Drama");
+      const [errorMessage, setErrorMessage] = useState("");
+
+      const genreOptions = [
+        "Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary",
+        "Drama", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller"
+      ];
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!title.trim()) {
+          setErrorMessage("Please enter a movie title.");
+          return;
+        }
+
+        const newMovie = {
+          id: Date.now().toString(),
+          title: title.trim(),
+          comment: comment.trim(),
+          rating: Number(rating),
+          genre: genre,
+          watchedDate: new Date().toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+          })
+        };
+
+        onAddMovie(newMovie);
+        setTitle("");
+        setComment("");
+        setRating(5);
+        setGenre("Drama");
+        setErrorMessage("");
+      }
+
+      return (
+        <section className="movie-form-card">
+          <div className="card-header-accent">
+            <h2 className="form-title">
+              <span className="icon">➕</span> Add a Movie to Your Watchlist
+            </h2>
+            <p className="form-subtitle">Record movies you have watched with your personal star rating and review.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="movie-form" noValidate>
+            {errorMessage && (
+              <div className="form-alert error" role="alert">
+                <span>⚠️</span>
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <div className="form-row">
+              <div className="form-group flex-2">
+                <label htmlFor="movie-title" className="form-label">
+                  Movie Title <span className="required-mark">*</span>
+                </label>
+                <input
+                  id="movie-title"
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. Interstellar, Inception, Dune..."
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    if (errorMessage) setErrorMessage("");
+                  }}
+                  required
+                />
+              </div>
+
+              <div className="form-group flex-1">
+                <label htmlFor="movie-genre" className="form-label">Genre</label>
+                <select
+                  id="movie-genre"
+                  className="form-select"
+                  value={genre}
+                  onChange={(e) => setGenre(e.target.value)}
+                >
+                  {genreOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                Your Rating <span className="required-mark">*</span>
+                <span className="label-hint">(Click a star to rate from 1 to 5)</span>
+              </label>
+              <div className="rating-selector-wrapper">
+                <StarRating
+                  rating={rating}
+                  maxStars={5}
+                  interactive={true}
+                  onRatingChange={(newRating) => setRating(newRating)}
+                  size="large"
+                />
+                <span className="rating-feedback-badge">
+                  {rating === 5 && "Masterpiece! 🌟"}
+                  {rating === 4 && "Great watch! 👍"}
+                  {rating === 3 && "Decent / Good 🙂"}
+                  {rating === 2 && "Mediocre 😐"}
+                  {rating === 1 && "Didn't enjoy 👎"}
+                </span>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="movie-comment" className="form-label">
+                Review / Comment <span className="label-hint">(Optional thoughts, favorite scenes, or critiques)</span>
+              </label>
+              <textarea
+                id="movie-comment"
+                className="form-textarea"
+                rows="3"
+                placeholder="What did you think of the movie? What made it memorable?"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary submit-btn">
+                <span>💾</span> Save to Watchlist
+              </button>
+            </div>
+          </form>
+        </section>
+      );
+    }
+
+    // --- MovieList Component ---
+    function MovieList({ movies, onRemoveMovie }) {
+      if (movies.length === 0) {
+        return (
+          <section className="movie-list-empty">
+            <div className="empty-icon">🍿</div>
+            <h3 className="empty-title">Your Watchlist is Empty</h3>
+            <p className="empty-description">
+              You haven't added any movies yet. Use the form above to add a movie, give it a star rating with ⭐ emojis, and share your review!
+            </p>
+          </section>
+        );
+      }
+
+      return (
+        <section className="movie-list-section">
+          <div className="movie-list-header">
+            <h2 className="section-title">
+              <span>🎬</span> Watched Movies ({movies.length})
+            </h2>
+            <span className="section-hint">Hover cards to inspect reviews and details</span>
+          </div>
+
+          <div className="movie-grid">
+            {movies.map((movie) => (
+              <MovieCard
+                key={movie.id}
+                movie={movie}
+                onRemoveMovie={onRemoveMovie}
+              />
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    // --- WatchStats Component ---
+    function WatchStats({ movies }) {
+      const totalCount = movies.length;
+      if (totalCount === 0) return null;
+
+      const totalStars = movies.reduce((sum, movie) => sum + movie.rating, 0);
+      const averageRating = (totalStars / totalCount).toFixed(1);
+      const roundedAverage = Math.round(Number(averageRating));
+      const fiveStarCount = movies.filter((m) => m.rating === 5).length;
+
+      return (
+        <section className="stats-bar">
+          <div className="stat-card">
+            <span className="stat-icon">📽️</span>
+            <div className="stat-info">
+              <span className="stat-value">{totalCount}</span>
+              <span className="stat-label">{totalCount === 1 ? "Movie Watched" : "Movies Watched"}</span>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-icon">⭐</span>
+            <div className="stat-info">
+              <div className="stat-rating-row">
+                <span className="stat-value">{averageRating}</span>
+                <span className="stat-out-of">/ 5</span>
+              </div>
+              <div className="stat-stars-preview">
+                <StarRating rating={roundedAverage} maxStars={5} size="small" />
+              </div>
+              <span className="stat-label">Average Rating</span>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-icon">🏆</span>
+            <div className="stat-info">
+              <span className="stat-value">{fiveStarCount}</span>
+              <span className="stat-label">5-Star Masterpieces</span>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // --- MovieFilters Component ---
+    function MovieFilters({
+      searchQuery,
+      onSearchChange,
+      ratingFilter,
+      onRatingFilterChange,
+      sortBy,
+      onSortByChange,
+      totalResults
+    }) {
+      return (
+        <section className="filters-section">
+          <div className="filter-search-box">
+            <span className="search-icon">🔍</span>
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search by movie title..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="clear-search-btn"
+                onClick={() => onSearchChange("")}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="filter-controls-row">
+            <div className="filter-group">
+              <label htmlFor="filter-rating-select" className="filter-label">Filter by Stars:</label>
+              <select
+                id="filter-rating-select"
+                className="filter-select"
+                value={ratingFilter}
+                onChange={(e) => onRatingFilterChange(e.target.value)}
+              >
+                <option value="all">All Ratings</option>
+                <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                <option value="4">⭐⭐⭐⭐ & up (4+ Stars)</option>
+                <option value="3">⭐⭐⭐ & up (3+ Stars)</option>
+                <option value="2">⭐⭐ & up (2+ Stars)</option>
+                <option value="1">⭐ (1 Star)</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="sort-by-select" className="filter-label">Sort by:</label>
+              <select
+                id="sort-by-select"
+                className="filter-select"
+                value={sortBy}
+                onChange={(e) => onSortByChange(e.target.value)}
+              >
+                <option value="newest">Recently Added</option>
+                <option value="oldest">Oldest First</option>
+                <option value="rating-high">Highest Rating First (⭐)</option>
+                <option value="rating-low">Lowest Rating First</option>
+                <option value="title-az">Title (A-Z)</option>
+              </select>
+            </div>
+
+            <span className="filter-count-badge">
+              Showing {totalResults} {totalResults === 1 ? "movie" : "movies"}
+            </span>
+          </div>
+        </section>
+      );
+    }
+
+    const INITIAL_MOVIES = [
+      {
+        id: "1",
+        title: "Interstellar",
+        genre: "Sci-Fi",
+        rating: 5,
+        comment: "An emotional visual masterpiece with Hans Zimmer's incredible score. A journey through love and space-time.",
+        watchedDate: "Oct 15, 2026"
+      },
+      {
+        id: "2",
+        title: "Inception",
+        genre: "Sci-Fi",
+        rating: 5,
+        comment: "Mind-bending narrative structure with flawless practical effects and an unforgettable spinning top ending.",
+        watchedDate: "Oct 20, 2026"
+      },
+      {
+        id: "3",
+        title: "The Dark Knight",
+        genre: "Action",
+        rating: 5,
+        comment: "Heath Ledger's Joker delivers one of cinema's all-time greatest performances. Superb pacing and writing.",
+        watchedDate: "Oct 22, 2026"
+      },
+      {
+        id: "4",
+        title: "Spider-Man: Across the Spider-Verse",
+        genre: "Animation",
+        rating: 4,
+        comment: "Groundbreaking animation style and color palette. Pacing was energetic, leaves you craving the conclusion.",
+        watchedDate: "Oct 25, 2026"
+      },
+      {
+        id: "5",
+        title: "Knives Out",
+        genre: "Mystery",
+        rating: 4,
+        comment: "A brilliantly fun whodunit with razor-sharp dialogue, a charming ensemble cast, and clever twists.",
+        watchedDate: "Oct 26, 2026"
+      }
+    ];
+
+    const LOCAL_STORAGE_KEY = "cse343_movie_watchlist";
+
+    // --- Main App Component ---
+    function App() {
+      const [movies, setMovies] = useState(() => {
+        try {
+          const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          console.error("Failed to load movies:", err);
+        }
+        return INITIAL_MOVIES;
+      });
+
+      const [searchQuery, setSearchQuery] = useState("");
+      const [ratingFilter, setRatingFilter] = useState("all");
+      const [sortBy, setSortBy] = useState("newest");
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(movies));
+        } catch (err) {
+          console.error("Failed to save movies:", err);
+        }
+      }, [movies]);
+
+      function handleAddMovie(newMovie) {
+        setMovies((prev) => [newMovie, ...prev]);
+      }
+
+      function handleRemoveMovie(idToRemove) {
+        setMovies((prev) => prev.filter((m) => m.id !== idToRemove));
+      }
+
+      function handleResetSampleData() {
+        if (window.confirm("Reset watchlist to original sample movies?")) {
+          setMovies(INITIAL_MOVIES);
+        }
+      }
+
+      function handleClearAll() {
+        if (window.confirm("Are you sure you want to clear your entire watchlist?")) {
+          setMovies([]);
+        }
+      }
+
+      const filteredMovies = movies
+        .filter((movie) => {
+          const matchesSearch =
+            movie.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (movie.genre && movie.genre.toLowerCase().includes(searchQuery.toLowerCase())) ||
+            (movie.comment && movie.comment.toLowerCase().includes(searchQuery.toLowerCase()));
+
+          if (ratingFilter === "all") return matchesSearch;
+          return matchesSearch && movie.rating >= Number(ratingFilter);
+        })
+        .sort((a, b) => {
+          if (sortBy === "rating-high") return b.rating - a.rating;
+          if (sortBy === "rating-low") return a.rating - b.rating;
+          if (sortBy === "title-az") return a.title.localeCompare(b.title);
+          if (sortBy === "oldest") return (Number(a.id) || 0) - (Number(b.id) || 0);
+          return (Number(b.id) || 0) - (Number(a.id) || 0);
+        });
+
+      return (
+        <div className="app-container">
+          <header className="app-header">
+            <div className="header-content">
+              <div className="header-badge">
+                <span className="badge-dot"></span> CSE343 Web Development • Lab 5
+              </div>
+              <h1 className="header-title">
+                <span className="title-emoji">🎬</span> Movies Watchlist
+              </h1>
+              <p className="header-tagline">
+                Save the movies you watch, rate them with stars ⭐, and record your personal reviews.
+              </p>
+            </div>
+          </header>
+
+          <main className="main-content">
+            <WatchStats movies={movies} />
+            <MovieForm onAddMovie={handleAddMovie} />
+
+            {movies.length > 0 && (
+              <div className="watchlist-management-bar">
+                <MovieFilters
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  ratingFilter={ratingFilter}
+                  onRatingFilterChange={setRatingFilter}
+                  sortBy={sortBy}
+                  onSortByChange={setSortBy}
+                  totalResults={filteredMovies.length}
+                />
+
+                <div className="quick-actions">
+                  <button type="button" className="btn-text-danger" onClick={handleClearAll}>
+                    🗑️ Clear All
+                  </button>
+                  <button type="button" className="btn-text-secondary" onClick={handleResetSampleData}>
+                    🔄 Reset Demo Data
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <MovieList movies={filteredMovies} onRemoveMovie={handleRemoveMovie} />
+          </main>
+
+          <footer className="app-footer">
+            <p>CSE343 Web Development — Lab 5: Intro to React • Built with React components, hooks &amp; props.</p>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>

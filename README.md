@@ -24,3 +24,13 @@ CSE343 Web Development course repository containing laboratory tasks and assignm
   - **Array Methods:** Declarative transformations using `.filter()`, `.map()`, and array manipulation.
   - **Modern ES6 Syntax:** Destructuring assignments, spread/rest operators (`...`), arrow functions, template literals.
   - **Features:** Add todo, filter (All / Active / Completed), double-click to inline edit (Enter to save, Escape to cancel), toggle status, delete, clear completed, clear all, and `localStorage` persistence.
+
+### [Lab 5: Intro to React](Lab%205/Movies/standalone.html)
+- **Task:** Movies Watchlist Application (`Lab 5/Movies`)
+- **Key Concepts:**
+  - **Components & JSX:** Capitalized functional components (`App`, `MovieForm`, `MovieList`, `MovieCard`, `StarRating`, `WatchStats`, `MovieFilters`).
+  - **Props & Destructuring:** Data sharing and callbacks passed between parent and child components (`{ movie, onRemoveMovie }`, `{ onAddMovie }`).
+  - **State Management:** `useState` hook for watchlist state, controlled input fields, star ratings, and interactive hover states.
+  - **Declarative Rendering:** List transformations with `.map()`, conditional rendering for empty states and optional reviews.
+  - **Star Ratings with Emojis:** Interactive star selector and display using ⭐ emojis with accessible numeric labels.
+  - **Styling & Persistence:** Premium cinema dark theme, responsive grid layout, and automatic `localStorage` synchronization.

@@ -7,7 +7,7 @@ yarn-error.log*
 # Operating System Files
 .DS_Store
 Thumbs.db
-
+Web Project/
 # IDE and Editor files
 .vscode/
 .idea/
@@ -16,3 +16,4 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+*.pdf

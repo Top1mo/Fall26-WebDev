@@ -34,3 +34,12 @@ CSE343 Web Development course repository containing laboratory tasks and assignm
   - **Declarative Rendering:** List transformations with `.map()`, conditional rendering for empty states and optional reviews.
   - **Star Ratings with Emojis:** Interactive star selector and display using ⭐ emojis with accessible numeric labels.
   - **Styling & Persistence:** Premium cinema dark theme, responsive grid layout, and automatic `localStorage` synchronization.
+
+### [Lab 8: Servers & Node.js / REST APIs](Lab%208/Mini-Twitter%20Lab%20task/server.js)
+- **Task:** Mini-Twitter REST API Backend (`Lab 8/Mini-Twitter Lab task/server.js`)
+- **Key Concepts:**
+  - **Node.js & Concurrency:** JavaScript runtime on the machine, single-threaded V8 engine with libuv event loop handling asynchronous non-blocking I/O.
+  - **Express Framework:** Server initialization, middleware pipeline (`express.json()`), route handlers (`app.get()`, `app.post()`, `app.put()`, `app.delete()`).
+  - **RESTful CRUD Operations:** Creating, reading, updating, and deleting posts and nested comments using standard HTTP methods and status codes (`200 OK`, `201 Created`, `404 Not Found`).
+  - **In-Memory Storage:** Storing and manipulating resources using JavaScript arrays (`posts`, `comments`) with `push()`, `find()`, `findIndex()`, and `splice()`.
+  - **Parameters:** Path parameters (`req.params.id`) for specific resource identification and JSON request body (`req.body`) for payloads.

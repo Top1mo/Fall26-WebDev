@@ -1,0 +1,26 @@
+{
+  "name": "lab-9-mongodb",
+  "version": "1.0.0",
+  "description": "CSE343 Web Development Lab 9: Mini-Twitter REST API (Lab 8 Backend) with MongoDB & Express Router",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "cse343",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rest-api",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.13.2"
+  }
+}

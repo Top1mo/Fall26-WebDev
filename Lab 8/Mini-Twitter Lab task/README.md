@@ -1,123 +1,50 @@
-# CSE343 Lab 8: Mini-Twitter REST API (Node.js & Express)
+# CSE343 Lab 8: Mini-Twitter REST API
 
-A simple, lightweight Node.js and Express REST API implementing the **Mini-Twitter** service designed in **Lab 7** and built in **Lab 8**, using in-memory JavaScript arrays and objects for data storage.
-
----
-
-## 📋 Lab Requirements Checklist
-
-| Requirement | HTTP Method & Path | Implementation Details | Status |
-| :--- | :--- | :--- | :---: |
-| **1. Upload a post** | `POST /posts` | Accepts JSON body `{ "title": "...", "content": "..." }`, generates unique ID, pushes into in-memory `posts` array, logs to console, returns status `201 Created`. | ✅ Complete |
-| **2. Read all posts** | `GET /posts` | Returns full array of all posts in JSON format with status `200 OK`. | ✅ Complete |
-| **3. Read a single post** | `GET /posts/:id` | Reads path parameter `req.params.id`, searches array, returns post or `404 Not Found`. | ✅ Complete |
-| **4. Edit a post** | `PUT /posts/:id` | Finds post by `req.params.id`, updates `title` and `content` from `req.body`, returns updated post or `404 Not Found`. | ✅ Complete |
-| **5. Delete a post** | `DELETE /posts/:id` | Finds post index by `req.params.id`, removes it using `.splice()`, returns success message or `404 Not Found`. | ✅ Complete |
-| **6. Add a comment to a post** | `POST /posts/:id/comments` | Finds post by ID, pushes new comment object into `post.comments` array, returns status `201 Created`. | ✅ Complete |
-| **7. Read post comments** | `GET /posts/:id/comments` | Finds post by ID, returns array of comments with status `200 OK` or `404 Not Found`. | ✅ Complete |
+A lightweight RESTful API built with Node.js and Express that implements the **Mini-Twitter** service designed in Lab 7 and developed in Lab 8. Data persistence is handled in memory using native JavaScript arrays and objects.
 
 ---
 
-## 🧠 Concepts Applied from Lab 7 & Lab 8
+## Overview & Core Concepts
 
-1. **Node.js Basics & Concurrency (Lab 8 Slides 5–20):**
-   - Node.js runs the V8 JavaScript engine locally on the machine.
-   - Concurrency is achieved on a single-threaded runtime via the **libuv Event Loop**, delegating I/O operations without blocking the main execution thread.
+This project demonstrates the following foundational concepts from Labs 7 and 8:
 
-2. **Express Framework & Server Creation (Lab 8 Slides 22–24):**
-   - Initialized with `express()` and listens for incoming HTTP requests on port 3000.
-   - Root health route (`GET /`) to verify server connectivity.
-
-3. **Middleware (Lab 8 Slide 27):**
-   - `app.use(express.json())`: Parses incoming requests with JSON payloads and makes them available on `req.body`.
-
-4. **RESTful Architecture & HTTP Methods (Lab 7 Slides 8–13, Lab 8 Slide 28):**
-   - **POST:** Create new resources (returns `201 Created`).
-   - **GET:** Retrieve resources (returns `200 OK`).
-   - **PUT:** Update existing resources (returns `200 OK`).
-   - **DELETE:** Remove resources (returns `200 OK`).
-   - Standard status codes handled appropriately (`200`, `201`, `404`).
-
-5. **In-Memory Storage (Lab 8 Slide 28 & 30):**
-   - JavaScript arrays (`posts = []`) and nested objects (`post.comments = []`) for storage.
-   - Array methods used: `.push()`, `.find()`, `.findIndex()`, `.splice()`.
+- **Node.js Runtime & Concurrency (Lab 8, Slides 5–20):** Runs on the V8 JavaScript engine and handles concurrency on a single thread via the **libuv** event loop, delegating I/O operations without blocking the main execution thread.
+- **Express Server Architecture (Lab 8, Slides 22–24):** Initialized with `express()`, listening on port `3000` by default, with a root health-check endpoint (`GET /`) to verify server availability.
+- **Middleware (Lab 8, Slide 27):** Uses `app.use(express.json())` to parse incoming JSON request bodies and expose them on `req.body`.
+- **RESTful Design & HTTP Semantics (Lab 7, Slides 8–13; Lab 8, Slide 28):**
+  - `POST` — Create resources (`201 Created`)
+  - `GET` — Retrieve resources (`200 OK`)
+  - `PUT` — Update existing resources (`200 OK`)
+  - `DELETE` — Remove resources (`200 OK`)
+  - Missing resources consistently return `404 Not Found`.
+- **In-Memory Data Storage (Lab 8, Slides 28 & 30):** Uses an in-memory `posts` array with nested `post.comments` arrays, managed through standard array operations (`.push()`, `.find()`, `.findIndex()`, `.splice()`).
 
 ---
 
-## 📡 REST API Endpoints Specification
+## Lab Requirements Checklist
 
-| Method | Endpoint | Request Body | Response Status | Description |
-| :--- | :--- | :--- | :---: | :--- |
-| `GET` | `/` | None | `200 OK` | Verifies server status |
-| `POST` | `/posts` | `{"title": "...", "content": "..."}` | `201 Created` | Creates a new post |
-| `GET` | `/posts` | None | `200 OK` | Retrieves all posts |
-| `GET` | `/posts/:id` | None | `200 OK` / `404` | Retrieves post with ID `:id` |
-| `PUT` | `/posts/:id` | `{"title": "...", "content": "..."}` | `200 OK` / `404` | Updates post with ID `:id` |
-| `DELETE` | `/posts/:id` | None | `200 OK` / `404` | Deletes post with ID `:id` |
-| `POST` | `/posts/:id/comments` | `{"text": "..."}` | `201 Created` / `404` | Adds comment to post `:id` |
-| `GET` | `/posts/:id/comments` | None | `200 OK` / `404` | Retrieves comments of post `:id` |
+|  #  | Requirement        | Method & Endpoint          | Implementation Summary                                                                                                               | Status   |
+| :-: | :----------------- | :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------- |
+|  1  | Upload a post      | `POST /posts`              | Accepts `{ "title", "content" }`, assigns a unique ID, appends to `posts`, logs to console, and returns `201 Created`.               | Complete |
+|  2  | Read all posts     | `GET /posts`               | Returns the full `posts` array as JSON with status `200 OK`.                                                                         | Complete |
+|  3  | Read a single post | `GET /posts/:id`           | Looks up a post by `req.params.id` and returns the resource or `404 Not Found`.                                                      | Complete |
+|  4  | Edit a post        | `PUT /posts/:id`           | Locates a post by `req.params.id`, updates `title` and `content` from `req.body`, and returns the updated object or `404 Not Found`. | Complete |
+|  5  | Delete a post      | `DELETE /posts/:id`        | Finds the post index by `req.params.id`, removes it via `.splice()`, and returns a confirmation message or `404 Not Found`.          | Complete |
+|  6  | Add a comment      | `POST /posts/:id/comments` | Locates the target post by ID, appends a comment object to `post.comments`, and returns `201 Created`.                               | Complete |
+|  7  | Read post comments | `GET /posts/:id/comments`  | Locates the target post by ID and returns its comments array with `200 OK`, or `404 Not Found`.                                      | Complete |
 
 ---
 
-## 🚀 How to Run
+## Getting Started
 
-### 1. Install Dependencies
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+ recommended for built-in `--watch` support)
+- npm (bundled with Node.js)
+
+### Installation
+
 ```bash
 cd "Lab 8/Mini-Twitter Lab task"
 npm install
-```
-
-### 2. Start the Server
-```bash
-# Standard start
-npm start
-
-# Or with Node watch mode (auto-reloads on save)
-npm run dev
-```
-The server will start listening at: `http://localhost:3000` (or `http://localhost:3001` if port 3000 is reserved on Windows).
-
----
-
-## 🧪 Testing with cURL / Postman
-
-### 1. Create a Post
-```bash
-curl -X POST http://localhost:3000/posts \
-  -H "Content-Type: application/json" \
-  -d "{\"title\": \"Hello World\", \"content\": \"My first tweet from Node.js!\"}"
-```
-
-### 2. Read All Posts
-```bash
-curl http://localhost:3000/posts
-```
-
-### 3. Read Single Post
-```bash
-curl http://localhost:3000/posts/1
-```
-
-### 4. Edit a Post
-```bash
-curl -X PUT http://localhost:3000/posts/1 \
-  -H "Content-Type: application/json" \
-  -d "{\"title\": \"Updated Title\", \"content\": \"Updated tweet content.\"}"
-```
-
-### 5. Add a Comment to Post 1
-```bash
-curl -X POST http://localhost:3000/posts/1/comments \
-  -H "Content-Type: application/json" \
-  -d "{\"text\": \"Nice post!\"}"
-```
-
-### 6. Read Comments for Post 1
-```bash
-curl http://localhost:3000/posts/1/comments
-```
-
-### 7. Delete Post 1
-```bash
-curl -X DELETE http://localhost:3000/posts/1
 ```

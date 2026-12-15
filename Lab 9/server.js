@@ -48,7 +48,7 @@ function startHttpServer() {
 
 async function startServer() {
     try {
-        await mongoose.connect(MONGODB_URI);
+        await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
         console.log("Successful Connection to MongoDB");
         startHttpServer();
     } catch (error) {

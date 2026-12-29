@@ -1,0 +1,29 @@
+# Dependencies and secrets
+node_modules
+.env
+.env.*
+!.env.example
+
+# Git and IDE metadata
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker and docs
+Dockerfile*
+compose*.yaml
+compose*.yml
+.dockerignore
+README*.md
+
+# Tests
+*.test.js
+test.js
+coverage

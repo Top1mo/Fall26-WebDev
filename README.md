@@ -43,3 +43,15 @@ CSE343 Web Development course repository containing laboratory tasks and assignm
   - **RESTful CRUD Operations:** Creating, reading, updating, and deleting posts and nested comments using standard HTTP methods and status codes (`200 OK`, `201 Created`, `404 Not Found`).
   - **In-Memory Storage:** Storing and manipulating resources using JavaScript arrays (`posts`, `comments`) with `push()`, `find()`, `findIndex()`, and `splice()`.
   - **Parameters:** Path parameters (`req.params.id`) for specific resource identification and JSON request body (`req.body`) for payloads.
+
+### [Lab 9: MongoDB & Express Router](Lab%209/README.md)
+- **Task:** Mini-Twitter REST API with MongoDB (`Lab 9/`)
+- **Key Concepts:** Mongoose schema/model (`models/Post.js`), Express Router (`routes/postsRouter.js`), environment-driven database connection via `dotenv`, and live CRUD verification script (`test.js`).
+
+### [Lab 10: Docker, Railway & GitHub Actions CI/CD](Lab%2010/README.md)
+- **Task:** Containerized Mini-Twitter REST API with automated CI/CD (`Lab 10/`, `.github/workflows/ci.yml`)
+- **Key Concepts:**
+  - **App/Server Split:** `app.js` exports the Express app (`cors` via `CLIENT_URL`, `GET /api/health`, `/posts` router) while `server.js` connects to MongoDB via `MONGO_URI` and binds to `0.0.0.0` on `process.env.PORT`.
+  - **Docker & Compose:** Production `node:22.21.0-alpine` `Dockerfile` (non-root `node` user, BuildKit cache/bind mounts), `.dockerignore`, and `compose.yaml` running the API alongside MongoDB 7 with a named volume and healthcheck.
+  - **Testing & CI:** Jest + Supertest health check (`app.test.js`) and GitHub Actions workflow (`.github/workflows/ci.yml`) running `npm ci`, `npm test`, and `docker build` on pushes/PRs to `main`.
+  - **Deployment:** Railway configuration guide (Root Directory `/Lab 10`, `MONGO_URI=${{MongoDB.MONGO_URL}}`, public domain, and **Wait for CI**).

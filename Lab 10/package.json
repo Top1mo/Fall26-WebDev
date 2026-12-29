@@ -1,0 +1,39 @@
+{
+  "name": "lab-10-mini-twitter-api",
+  "version": "1.0.0",
+  "description": "CSE343 Web Development Lab 10: Dockerized Mini-Twitter REST API with MongoDB, Jest/Supertest CI, and Railway deployment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "jest",
+    "test:crud": "node test.js"
+  },
+  "keywords": [
+    "cse343",
+    "express",
+    "mongodb",
+    "mongoose",
+    "docker",
+    "railway",
+    "github-actions",
+    "ci-cd"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.13.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testMatch": [
+      "**/*.test.js"
+    ]
+  }
+}
